@@ -21,20 +21,69 @@ export const router = createBrowserRouter([
     path: "/",
     Component: DashboardLayout,
     children: [
+      // Main Dashboard
       { index: true, Component: MainDashboard },
-      { path: "routers", Component: RouterManagement },
+
+      // Routers Section (Nested Menu)
+      {
+        path: "routers",
+        children: [
+          { index: true, Component: RouterManagement },
+          { path: "management", Component: RouterManagement },
+          { path: "session-settings", Component: SessionSettings },
+        ],
+      },
+
+      // Hotspot Section (Nested Menu)
+      {
+        path: "hotspot",
+        children: [
+          { index: true, Component: HotspotActive },
+          { path: "active", Component: HotspotActive },
+          { path: "users", Component: UserList },
+          { path: "packages", Component: Packages },
+        ],
+      },
+
+      // Users Section
+      {
+        path: "users",
+        children: [
+          { index: true, Component: UserList },
+          { path: "list", Component: UserList },
+          { path: "generate", Component: GenerateUser },
+        ],
+      },
+
+      // Payment & Vouchers Section
+      {
+        path: "payment",
+        children: [
+          { index: true, Component: PaymentIntegration },
+          { path: "integration", Component: PaymentIntegration },
+        ],
+      },
+
+      // Files & Template Editor
       { path: "files", Component: FileManagement },
       { path: "template-editor", Component: TemplateEditor },
+
+      // Analytics
+      { path: "analytics", Component: Analytics },
+
+      // Settings
       { path: "settings", Component: Settings },
-      { path: "payment", Component: PaymentIntegration },
+
+      // Portal
+      { path: "portal", Component: PortalPage },
+
+      // Integrations
       { path: "integrations", Component: IntegrationsDashboard },
+
+      // Legacy routes (for backward compatibility)
       { path: "session-settings", Component: SessionSettings },
-      { path: "users", Component: UserList },
       { path: "generate-user", Component: GenerateUser },
       { path: "hotspot-active", Component: HotspotActive },
-      { path: "packages", Component: Packages },
-      { path: "portal", Component: PortalPage },
-      { path: "analytics", Component: Analytics },
     ],
   },
   {
