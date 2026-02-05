@@ -11,36 +11,7 @@ interface PortalTemplate {
 
 export default function Portal() {
   const [darkMode, setDarkMode] = useState(false);
-  const [templates, setTemplates] = useState<PortalTemplate[]>([
-    {
-      id: "1",
-      title: "Login Page",
-      description: "Portal login template",
-      content: "Welcome to our hotspot portal. Please login to continue.",
-      active: true,
-    },
-    {
-      id: "2",
-      title: "Dashboard",
-      description: "User dashboard template",
-      content: "Welcome to your dashboard. Manage your account and packages.",
-      active: true,
-    },
-    {
-      id: "3",
-      title: "Packages",
-      description: "Package selection template",
-      content: "Choose your internet package from our available options.",
-      active: true,
-    },
-    {
-      id: "4",
-      title: "Payment",
-      description: "Payment page template",
-      content: "Secure payment gateway for internet packages.",
-      active: true,
-    },
-  ]);
+  const [templates, setTemplates] = useState<PortalTemplate[]>([]);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editData, setEditData] = useState<PortalTemplate | null>(null);

@@ -30,49 +30,12 @@ export default function DashboardOverview() {
   }, []);
 
   const trafficData = [
-    { time: "15:16", tx: 1.5, rx: 0.2 },
-    { time: "15:17", tx: 2.8, rx: 0.5 },
-    { time: "15:18", tx: 7.13, rx: 1.2 },
-    { time: "15:19", tx: 5.2, rx: 0.8 },
-    { time: "15:20", tx: 3.1, rx: 0.4 },
-    { time: "15:21", tx: 2.38, rx: 0.3 },
-    { time: "15:22", tx: 4.2, rx: 0.7 },
-    { time: "15:23", tx: 6.8, rx: 1.1 },
-    { time: "15:24", tx: 5.5, rx: 0.9 },
-    { time: "15:25", tx: 4.77, rx: 0.6 },
-    { time: "15:26", tx: 6.3, rx: 1.0 },
+    { time: "00:00", tx: 0, rx: 0 },
+    { time: "01:00", tx: 0, rx: 0 },
+    { time: "02:00", tx: 0, rx: 0 },
   ];
 
-  const logData = [
-    {
-      time: "14:55:08",
-      user: "isa27",
-      ip: "10.1.30.49",
-      message: "log in by cookie",
-      type: "success",
-    },
-    {
-      time: "14:54:17",
-      user: "vmm3465",
-      ip: "10.1.40.244",
-      message: "login failed invalid username or password",
-      type: "error",
-    },
-    {
-      time: "14:54:15",
-      user: "vmm3465",
-      ip: "10.1.40.244",
-      message: "log in by http-chap",
-      type: "success",
-    },
-    {
-      time: "14:54:13",
-      user: "vmm3465",
-      ip: "10.1.40.244",
-      message: "login failed invalid username or password",
-      type: "error",
-    },
-  ];
+  const logData = [];
 
   const bgClass = darkMode ? "bg-slate-900" : "bg-slate-50";
   const cardBg = darkMode ? "bg-slate-800 border-slate-700" : "bg-white border-gray-100";
@@ -346,31 +309,38 @@ export default function DashboardOverview() {
         {/* Activity Log */}
         <div className={`${cardBg} rounded-2xl shadow-sm p-6 border`}>
           <h2 className={`text-lg font-semibold ${textPrimary} mb-4`}>Activity Log</h2>
-          <div className="space-y-3">
-            {logData.map((log, index) => (
-              <div key={index} className={`pb-3 border-b ${darkMode ? "border-slate-700" : "border-gray-100"} last:border-0`}>
-                <div className="flex items-start gap-3">
-                  <div
-                    className={`w-2 h-2 rounded-full mt-2 flex-shrink-0 ${
-                      log.type === "success" ? "bg-green-500" : "bg-red-500"
-                    }`}
-                  ></div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between mb-1">
-                      <p className={`text-sm font-medium ${textPrimary} truncate`}>
-                        {log.user}
-                      </p>
-                      <span className={`text-xs ${textSecondary} flex-shrink-0`}>
-                        {log.time}
-                      </span>
+          {logData.length === 0 ? (
+            <div className={`py-8 text-center ${textSecondary}`}>
+              <p className="text-sm font-medium">No activity logs</p>
+              <p className="text-xs mt-1">User login/logout events will appear here</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {logData.map((log, index) => (
+                <div key={index} className={`pb-3 border-b ${darkMode ? "border-slate-700" : "border-gray-100"} last:border-0`}>
+                  <div className="flex items-start gap-3">
+                    <div
+                      className={`w-2 h-2 rounded-full mt-2 flex-shrink-0 ${
+                        log.type === "success" ? "bg-green-500" : "bg-red-500"
+                      }`}
+                    ></div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between mb-1">
+                        <p className={`text-sm font-medium ${textPrimary} truncate`}>
+                          {log.user}
+                        </p>
+                        <span className={`text-xs ${textSecondary} flex-shrink-0`}>
+                          {log.time}
+                        </span>
+                      </div>
+                      <p className={`text-xs ${textSecondary} truncate`}>{log.message}</p>
+                      <p className={`text-xs ${darkMode ? "text-slate-500" : "text-gray-400"} mt-1`}>{log.ip}</p>
                     </div>
-                    <p className={`text-xs ${textSecondary} truncate`}>{log.message}</p>
-                    <p className={`text-xs ${darkMode ? "text-slate-500" : "text-gray-400"} mt-1`}>{log.ip}</p>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
           <button className="w-full mt-4 text-sm text-blue-600 hover:text-blue-700 font-medium">
             View All Logs →
           </button>

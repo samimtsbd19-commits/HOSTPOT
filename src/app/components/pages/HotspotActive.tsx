@@ -46,92 +46,10 @@ export default function HotspotActive() {
   }, []);
 
   // Mock data for active hotspots
-  const hotspots: ActiveHotspot[] = [
-    {
-      id: "hs001",
-      name: "Main Hotspot",
-      location: "Downtown Area",
-      activeUsers: 45,
-      maxUsers: 100,
-      signal: 95,
-      uptime: "15d 8h 32m",
-      bandwidth: "145 Mbps",
-      status: "active",
-    },
-    {
-      id: "hs002",
-      name: "Cafe Hotspot",
-      location: "Coffee Shop Plaza",
-      activeUsers: 28,
-      maxUsers: 50,
-      signal: 87,
-      uptime: "8d 4h 15m",
-      bandwidth: "98 Mbps",
-      status: "active",
-    },
-    {
-      id: "hs003",
-      name: "Mall Hotspot",
-      location: "Shopping Center",
-      activeUsers: 62,
-      maxUsers: 120,
-      signal: 72,
-      uptime: "5d 12h 8m",
-      bandwidth: "156 Mbps",
-      status: "warning",
-    },
-    {
-      id: "hs004",
-      name: "Park Hotspot",
-      location: "Central Park",
-      activeUsers: 0,
-      maxUsers: 80,
-      signal: 0,
-      uptime: "0h 0m",
-      bandwidth: "0 Mbps",
-      status: "offline",
-    },
-  ];
+  const hotspots: ActiveHotspot[] = [];
 
   // Mock user session data
-  const userSessions: UserSession[] = [
-    {
-      id: "usr001",
-      username: "john_doe",
-      device: "iPhone 14",
-      connectedTime: "2h 34m",
-      dataUsed: "456.2 MB",
-      ip: "192.168.1.45",
-      signal: 92,
-    },
-    {
-      id: "usr002",
-      username: "jane_smith",
-      device: "MacBook Pro",
-      connectedTime: "4h 12m",
-      dataUsed: "1.2 GB",
-      ip: "192.168.1.46",
-      signal: 88,
-    },
-    {
-      id: "usr003",
-      username: "alex_johnson",
-      device: "Samsung Galaxy",
-      connectedTime: "1h 5m",
-      dataUsed: "234.5 MB",
-      ip: "192.168.1.47",
-      signal: 95,
-    },
-    {
-      id: "usr004",
-      username: "mike_wilson",
-      device: "iPad Air",
-      connectedTime: "3h 45m",
-      dataUsed: "876.3 MB",
-      ip: "192.168.1.48",
-      signal: 78,
-    },
-  ];
+  const userSessions: UserSession[] = [];
 
   const selected = hotspots.find((h) => h.id === selectedHotspot);
 
@@ -188,7 +106,7 @@ export default function HotspotActive() {
           <div className="flex items-center justify-between">
             <div>
               <p className={`text-sm ${textSecondary}`}>Total Hotspots</p>
-              <p className={`text-2xl font-bold ${textPrimary}`}>4</p>
+              <p className={`text-2xl font-bold ${textPrimary}`}>{hotspots.length}</p>
             </div>
             <Wifi className={`w-8 h-8 ${textSecondary}`} />
           </div>
@@ -197,7 +115,9 @@ export default function HotspotActive() {
           <div className="flex items-center justify-between">
             <div>
               <p className={`text-sm ${textSecondary}`}>Active Users</p>
-              <p className={`text-2xl font-bold ${textPrimary}`}>135</p>
+              <p className={`text-2xl font-bold ${textPrimary}`}>
+                {hotspots.reduce((sum, h) => sum + h.activeUsers, 0)}
+              </p>
             </div>
             <Users className={`w-8 h-8 ${textSecondary}`} />
           </div>
@@ -206,7 +126,9 @@ export default function HotspotActive() {
           <div className="flex items-center justify-between">
             <div>
               <p className={`text-sm ${textSecondary}`}>Total Bandwidth</p>
-              <p className={`text-2xl font-bold ${textPrimary}`}>399 Mbps</p>
+              <p className={`text-2xl font-bold ${textPrimary}`}>
+                {hotspots.reduce((sum, h) => sum + parseInt(h.bandwidth), 0)} Mbps
+              </p>
             </div>
             <Zap className={`w-8 h-8 ${textSecondary}`} />
           </div>
@@ -215,7 +137,9 @@ export default function HotspotActive() {
           <div className="flex items-center justify-between">
             <div>
               <p className={`text-sm ${textSecondary}`}>Online Status</p>
-              <p className={`text-2xl font-bold text-green-500`}>3/4</p>
+              <p className={`text-2xl font-bold text-green-500`}>
+                {hotspots.filter(h => h.status !== "offline").length}/{hotspots.length}
+              </p>
             </div>
             <Activity className={`w-8 h-8 text-green-500`} />
           </div>
@@ -225,8 +149,14 @@ export default function HotspotActive() {
       {/* Hotspots List */}
       <div className={`${cardBg} rounded-2xl shadow-sm p-6 border`}>
         <h2 className={`text-lg font-semibold ${textPrimary} mb-4`}>Hotspot List</h2>
-        <div className="space-y-3">
-          {hotspots.map((hotspot) => (
+        {hotspots.length === 0 ? (
+          <div className={`text-center py-12 ${textSecondary}`}>
+            <p className="text-lg font-medium mb-2">No hotspots configured</p>
+            <p className="text-sm">Add hotspots from MikroTik settings to manage them here</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {hotspots.map((hotspot) => (
             <div
               key={hotspot.id}
               onClick={() => setSelectedHotspot(hotspot.id)}
@@ -281,8 +211,8 @@ export default function HotspotActive() {
               </div>
             </div>
           ))}
-        </div>
-      </div>
+          </div>
+        )}
 
       {/* Selected Hotspot Details & User Sessions */}
       {selected && (

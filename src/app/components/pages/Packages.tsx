@@ -13,44 +13,7 @@ interface Package {
 
 export default function Packages() {
   const [darkMode, setDarkMode] = useState(false);
-  const [packages, setPackages] = useState<Package[]>([
-    {
-      id: "1",
-      name: "Basic",
-      duration: "1 Hour",
-      dataLimit: "1 GB",
-      price: 20,
-      description: "Limited bandwidth access",
-      active: true,
-    },
-    {
-      id: "2",
-      name: "Standard",
-      duration: "1 Day",
-      dataLimit: "5 GB",
-      price: 50,
-      description: "Standard internet package",
-      active: true,
-    },
-    {
-      id: "3",
-      name: "Premium",
-      duration: "7 Days",
-      dataLimit: "20 GB",
-      price: 200,
-      description: "Premium high-speed access",
-      active: true,
-    },
-    {
-      id: "4",
-      name: "Ultimate",
-      duration: "30 Days",
-      dataLimit: "100 GB",
-      price: 500,
-      description: "Unlimited browsing experience",
-      active: true,
-    },
-  ]);
+  const [packages, setPackages] = useState<Package[]>([]);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editData, setEditData] = useState<Package | null>(null);

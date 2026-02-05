@@ -1,21 +1,14 @@
 import React, { useState } from 'react';
 import { Ticket, Download, Copy, CheckCircle, RefreshCw } from 'lucide-react';
 
-const initialVouchers = [
-  { code: 'SKY-1H-A8K9J2', package: '1 Hour - 1GB', status: 'active' as const, created: '2026-02-05', used: false, usedBy: undefined as string | undefined, usedAt: undefined as string | undefined },
-  { code: 'SKY-3H-B7L3M4', package: '3 Hours - 2GB', status: 'active' as const, created: '2026-02-05', used: false, usedBy: undefined, usedAt: undefined },
-  { code: 'SKY-1D-C6N5P8', package: '1 Day - 5GB', status: 'used' as const, created: '2026-02-04', used: true, usedBy: 'Rahim Ahmed', usedAt: '2026-02-04 10:30' },
-  { code: 'SKY-7D-D9Q7R1', package: '7 Days - 20GB', status: 'active' as const, created: '2026-02-03', used: false, usedBy: undefined, usedAt: undefined },
-  { code: 'SKY-30D-E2S4T6', package: '30 Days - 100GB', status: 'active' as const, created: '2026-02-02', used: false, usedBy: undefined, usedAt: undefined },
-  { code: 'SKY-1H-F5U8V3', package: '1 Hour - 1GB', status: 'expired' as const, created: '2026-01-28', used: false, usedBy: undefined, usedAt: undefined },
-];
+const initialVouchers = [];
 
 const packageOptions = [
-  '1 Hour - 1GB (৳20)',
-  '3 Hours - 2GB (৳30)',
-  '1 Day - 5GB (৳50)',
-  '7 Days - 20GB (৳200)',
-  '30 Days - 100GB (৳500)',
+  '1 Hour - 1GB',
+  '3 Hours - 2GB',
+  '1 Day - 5GB',
+  '7 Days - 20GB',
+  '30 Days - 100GB',
 ];
 
 export default function Vouchers() {
