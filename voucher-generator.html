@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKYNITY — Voucher Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0a0e17;
+            --bg2: #111827;
+            --card: #1a2235;
+            --card-hover: #1f2a40;
+            --border: #2a3550;
+            --text: #f0f4fc;
+            --text2: #8899b4;
+            --muted: #5a6a85;
+            --blue: #3b82f6;
+            --blue-light: #60a5fa;
+            --green: #10b981;
+            --purple: #8b5cf6;
+            --cyan: #06b6d4;
+            --orange: #f59e0b;
+            --red: #ef4444;
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 32px;
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            color: var(--text2);
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        /* ===== GENERATOR PANEL ===== */
+        .generator {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .config-panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+        }
+
+        .config-panel h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text2);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px var(--blue)20;
+        }
+
+        select.form-control {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238899b4' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 32px;
+        }
+
+        .plan-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .plan-card {
+            padding: 12px;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s;
+        }
+
+        .plan-card:hover {
+            border-color: var(--blue)80;
+        }
+
+        .plan-card.selected {
+            border-color: var(--blue);
+            background: var(--blue)10;
+        }
+
+        .plan-card .plan-name {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .plan-card .plan-detail {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .plan-card .plan-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--blue-light);
+            font-family: 'JetBrains Mono', monospace;
+            margin-top: 4px;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .qty-btn {
+            width: 36px; height: 36px;
+            border-radius: 8px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 18px;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: all 0.15s;
+        }
+
+        .qty-btn:hover {
+            background: var(--card-hover);
+            border-color: var(--blue);
+        }
+
+        .qty-input {
+            width: 60px;
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            color: white;
+            font-size: 15px;
+            padding: 14px;
+            margin-top: 8px;
+            box-shadow: 0 4px 16px var(--blue)40;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px var(--blue)50;
+        }
+
+        .btn-print {
+            background: var(--green);
+            color: white;
+            padding: 10px 20px;
+            width: auto;
+        }
+
+        .btn-print:hover { background: #0d9668; }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text2);
+            padding: 10px 20px;
+            width: auto;
+        }
+
+        .btn-outline:hover {
+            background: var(--card);
+            color: var(--text);
+        }
+
+        /* ===== PREVIEW AREA ===== */
+        .preview-panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .preview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .preview-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .preview-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .voucher-count-info {
+            font-size: 13px;
+            color: var(--text2);
+            margin-bottom: 16px;
+            padding: 10px 14px;
+            background: var(--bg);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .voucher-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            flex: 1;
+            overflow-y: auto;
+            max-height: 600px;
+            padding-right: 8px;
+        }
+
+        .voucher-grid::-webkit-scrollbar { width: 4px; }
+        .voucher-grid::-webkit-scrollbar-track { background: transparent; }
+        .voucher-grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+        /* ===== VOUCHER CARD ===== */
+        .voucher-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .voucher-card:hover {
+            border-color: var(--blue)60;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px #00000040;
+        }
+
+        .voucher-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+        }
+
+        .voucher-card.plan-1h::before { background: var(--cyan); }
+        .voucher-card.plan-3h::before { background: var(--blue); }
+        .voucher-card.plan-daily::before { background: var(--green); }
+        .voucher-card.plan-weekly::before { background: var(--purple); }
+        .voucher-card.plan-monthly::before { background: var(--orange); }
+
+        .voucher-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .voucher-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .voucher-brand .v-logo {
+            width: 28px; height: 28px;
+            background: linear-gradient(135deg, var(--blue), var(--cyan));
+            border-radius: 7px;
+            display: grid;
+            place-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .voucher-brand .v-name {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .voucher-brand .v-sub {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .voucher-qr {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 6px;
+            padding: 4px;
+            flex-shrink: 0;
+        }
+
+        .voucher-qr canvas, .voucher-qr img {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .voucher-code-section {
+            background: var(--bg);
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .voucher-code-label {
+            font-size: 10px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .voucher-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: var(--blue-light);
+        }
+
+        .voucher-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .voucher-detail {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .voucher-detail .d-label {
+            font-size: 10px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .voucher-detail .d-value {
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 1px;
+        }
+
+        .voucher-footer {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .voucher-footer .price {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .voucher-footer .created {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        /* ===== PRINT STYLES ===== */
+        @media print {
+            body {
+                background: white;
+                color: #111;
+                padding: 0;
+            }
+
+            .generator, .subtitle, h1, .preview-header, .voucher-count-info {
+                display: none !important;
+            }
+
+            .preview-panel {
+                background: none;
+                border: none;
+                padding: 0;
+            }
+
+            .voucher-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+                max-height: none;
+                overflow: visible;
+            }
+
+            .voucher-card {
+                background: white;
+                border: 2px solid #333;
+                border-radius: 8px;
+                break-inside: avoid;
+                page-break-inside: avoid;
+                padding: 16px;
+            }
+
+            .voucher-card::before { background: #333 !important; }
+            .voucher-code { color: #111; }
+            .voucher-detail .d-label { color: #666; }
+            .voucher-detail .d-value { color: #111; }
+            .voucher-footer .price { color: #111; }
+            .voucher-code-section { border-color: #999; background: #f5f5f5; }
+            .voucher-brand .v-logo { background: #333; }
+            .voucher-brand .v-sub { color: #666; }
+        }
+
+        /* ===== EMPTY STATE ===== */
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            text-align: center;
+            padding: 40px;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            max-width: 240px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 900px) {
+            .generator { grid-template-columns: 1fr; }
+            body { padding: 16px; }
+        }
+
+        @media (max-width: 600px) {
+            .plan-cards { grid-template-columns: 1fr; }
+            .voucher-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ===== ANIMATION ===== */
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.9) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .voucher-card {
+            animation: popIn 0.3s ease backwards;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🎫 Voucher Generator</h1>
+<p class="subtitle">Generate, preview & print prepaid WiFi voucher cards for your hotspot users.</p>
+
+<div class="generator">
+    <!-- CONFIG PANEL -->
+    <div class="config-panel">
+        <h3>⚙️ Configuration</h3>
+
+        <div class="form-group">
+            <label>Select Plan</label>
+            <div class="plan-cards" id="planCards">
+                <div class="plan-card selected" data-plan="1h" data-price="10" data-speed="5" data-duration="1 Hour" onclick="selectPlan(this)">
+                    <div class="plan-name">1 Hour</div>
+                    <div class="plan-detail">5 Mbps</div>
+                    <div class="plan-price">৳10</div>
+                </div>
+                <div class="plan-card" data-plan="3h" data-price="25" data-speed="5" data-duration="3 Hours" onclick="selectPlan(this)">
+                    <div class="plan-name">3 Hours</div>
+                    <div class="plan-detail">5 Mbps</div>
+                    <div class="plan-price">৳25</div>
+                </div>
+                <div class="plan-card" data-plan="daily" data-price="50" data-speed="10" data-duration="24 Hours" onclick="selectPlan(this)">
+                    <div class="plan-name">Daily</div>
+                    <div class="plan-detail">10 Mbps</div>
+                    <div class="plan-price">৳50</div>
+                </div>
+                <div class="plan-card" data-plan="weekly" data-price="200" data-speed="10" data-duration="7 Days" onclick="selectPlan(this)">
+                    <div class="plan-name">Weekly</div>
+                    <div class="plan-detail">10 Mbps</div>
+                    <div class="plan-price">৳200</div>
+                </div>
+                <div class="plan-card" data-plan="monthly" data-price="500" data-speed="20" data-duration="30 Days" onclick="selectPlan(this)">
+                    <div class="plan-name">Monthly</div>
+                    <div class="plan-detail">20 Mbps</div>
+                    <div class="plan-price">৳500</div>
+                </div>
+                <div class="plan-card" data-plan="custom" data-price="0" data-speed="0" data-duration="Custom" onclick="selectPlan(this)">
+                    <div class="plan-name">Custom</div>
+                    <div class="plan-detail">Your plan</div>
+                    <div class="plan-price">৳?</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group" id="customPlanGroup" style="display:none;">
+            <label>Custom Plan Details</label>
+            <input type="text" class="form-control" id="customDuration" placeholder="Duration (e.g. 12 Hours)" style="margin-bottom:8px;">
+            <input type="number" class="form-control" id="customSpeed" placeholder="Speed (Mbps)" style="margin-bottom:8px;">
+            <input type="number" class="form-control" id="customPrice" placeholder="Price (৳)">
+        </div>
+
+        <div class="form-group">
+            <label>Voucher Prefix</label>
+            <input type="text" class="form-control" id="voucherPrefix" value="SKY" maxlength="5" style="font-family:'JetBrains Mono',monospace; text-transform:uppercase;">
+        </div>
+
+        <div class="form-group">
+            <label>Quantity</label>
+            <div class="quantity-control">
+                <button class="qty-btn" onclick="changeQty(-1)">−</button>
+                <input type="number" class="form-control qty-input" id="quantity" value="10" min="1" max="100">
+                <button class="qty-btn" onclick="changeQty(1)">+</button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Code Format</label>
+            <select class="form-control" id="codeFormat">
+                <option value="alpha">Alphanumeric (A8X3-K9M2)</option>
+                <option value="numeric">Numeric Only (8472-3951)</option>
+                <option value="alpha-long">Long Code (A8X3-K9M2-B4P7)</option>
+            </select>
+        </div>
+
+        <button class="btn btn-generate" onclick="generateVouchers()">
+            🎫 Generate Vouchers
+        </button>
+    </div>
+
+    <!-- PREVIEW PANEL -->
+    <div class="preview-panel">
+        <div class="preview-header">
+            <h3>📋 Preview</h3>
+            <div class="preview-actions" id="previewActions" style="display:none;">
+                <button class="btn btn-outline" onclick="copyAllCodes()">📋 Copy Codes</button>
+                <button class="btn btn-outline" onclick="exportCSV()">📥 CSV</button>
+                <button class="btn btn-print" onclick="window.print()">🖨️ Print</button>
+            </div>
+        </div>
+
+        <div class="voucher-count-info" id="countInfo" style="display:none;">
+            <span>🎫</span>
+            <span id="countText"></span>
+        </div>
+
+        <div class="voucher-grid" id="voucherGrid">
+            <div class="empty-state">
+                <div class="empty-icon">🎫</div>
+                <p>Configure your voucher plan and click "Generate" to create voucher cards.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ===== STATE =====
+let selectedPlan = { plan: '1h', price: 10, speed: 5, duration: '1 Hour' };
+let generatedVouchers = [];
+
+// ===== PLAN SELECTION =====
+function selectPlan(el) {
+    document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+
+    selectedPlan = {
+        plan: el.dataset.plan,
+        price: parseInt(el.dataset.price),
+        speed: parseInt(el.dataset.speed),
+        duration: el.dataset.duration
+    };
+
+    document.getElementById('customPlanGroup').style.display = 
+        el.dataset.plan === 'custom' ? 'block' : 'none';
+}
+
+// ===== QUANTITY =====
+function changeQty(delta) {
+    const input = document.getElementById('quantity');
+    let val = parseInt(input.value) + delta;
+    val = Math.max(1, Math.min(100, val));
+    input.value = val;
+}
+
+// ===== CODE GENERATION =====
+function generateCode(format, prefix) {
+    const alphaChars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const numChars = '0123456789';
+    const chars = format === 'numeric' ? numChars : alphaChars;
+
+    function block(len) {
+        let result = '';
+        for (let i = 0; i < len; i++) {
+            result += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return result;
+    }
+
+    if (format === 'alpha-long') {
+        return `${prefix}-${block(4)}-${block(4)}-${block(4)}`;
+    }
+    return `${prefix}-${block(4)}-${block(4)}`;
+}
+
+// ===== GENERATE VOUCHERS =====
+function generateVouchers() {
+    const qty = parseInt(document.getElementById('quantity').value);
+    const prefix = document.getElementById('voucherPrefix').value.toUpperCase() || 'SKY';
+    const format = document.getElementById('codeFormat').value;
+
+    let plan = { ...selectedPlan };
+
+    if (plan.plan === 'custom') {
+        plan.duration = document.getElementById('customDuration').value || 'Custom';
+        plan.speed = parseInt(document.getElementById('customSpeed').value) || 10;
+        plan.price = parseInt(document.getElementById('customPrice').value) || 0;
+    }
+
+    const usedCodes = new Set();
+    generatedVouchers = [];
+
+    for (let i = 0; i < qty; i++) {
+        let code;
+        do { code = generateCode(format, prefix); } while (usedCodes.has(code));
+        usedCodes.add(code);
+
+        generatedVouchers.push({
+            code,
+            plan: plan.plan,
+            duration: plan.duration,
+            speed: plan.speed,
+            price: plan.price,
+            createdAt: new Date().toISOString().split('T')[0],
+            id: `V${Date.now()}${i}`
+        });
+    }
+
+    renderVouchers();
+}
+
+// ===== RENDER VOUCHERS =====
+function renderVouchers() {
+    const grid = document.getElementById('voucherGrid');
+    const countInfo = document.getElementById('countInfo');
+    const countText = document.getElementById('countText');
+    const actions = document.getElementById('previewActions');
+
+    if (generatedVouchers.length === 0) {
+        grid.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">🎫</div>
+                <p>Configure and generate vouchers.</p>
+            </div>
+        `;
+        countInfo.style.display = 'none';
+        actions.style.display = 'none';
+        return;
+    }
+
+    const totalValue = generatedVouchers.reduce((s, v) => s + v.price, 0);
+    countText.textContent = `${generatedVouchers.length} vouchers generated · Total value: ৳${totalValue.toLocaleString()}`;
+    countInfo.style.display = 'flex';
+    actions.style.display = 'flex';
+
+    grid.innerHTML = generatedVouchers.map((v, i) => `
+        <div class="voucher-card plan-${v.plan}" style="animation-delay: ${i * 0.04}s">
+            <div class="voucher-top">
+                <div class="voucher-brand">
+                    <div class="v-logo">SK</div>
+                    <div>
+                        <div class="v-name">SKYNITY WiFi</div>
+                        <div class="v-sub">Prepaid Hotspot Voucher</div>
+                    </div>
+                </div>
+                <div class="voucher-qr" id="qr-${v.id}"></div>
+            </div>
+
+            <div class="voucher-code-section">
+                <div class="voucher-code-label">Your Access Code</div>
+                <div class="voucher-code">${v.code}</div>
+            </div>
+
+            <div class="voucher-details">
+                <div class="voucher-detail">
+                    <span class="d-label">Duration</span>
+                    <span class="d-value">⏱️ ${v.duration}</span>
+                </div>
+                <div class="voucher-detail">
+                    <span class="d-label">Speed</span>
+                    <span class="d-value">⚡ ${v.speed} Mbps</span>
+                </div>
+                <div class="voucher-detail">
+                    <span class="d-label">Valid From</span>
+                    <span class="d-value">📅 Activation</span>
+                </div>
+                <div class="voucher-detail">
+                    <span class="d-label">Type</span>
+                    <span class="d-value">🎫 Single Use</span>
+                </div>
+            </div>
+
+            <div class="voucher-footer">
+                <div class="price" style="color: var(--blue-light);">৳${v.price}</div>
+                <div class="created">Generated: ${v.createdAt}</div>
+            </div>
+        </div>
+    `).join('');
+
+    // Generate QR codes
+    setTimeout(() => {
+        generatedVouchers.forEach(v => {
+            const el = document.getElementById(`qr-${v.id}`);
+            if (el) {
+                el.innerHTML = '';
+                new QRCode(el, {
+                    text: v.code,
+                    width: 52,
+                    height: 52,
+                    colorDark: '#111827',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            }
+        });
+    }, 100);
+}
+
+// ===== COPY ALL CODES =====
+function copyAllCodes() {
+    const codes = generatedVouchers.map(v => v.code).join('\n');
+    navigator.clipboard.writeText(codes).then(() => {
+        const btn = event.target;
+        const originalText = btn.textContent;
+        btn.textContent = '✅ Copied!';
+        setTimeout(() => btn.textContent = originalText, 2000);
+    });
+}
+
+// ===== EXPORT CSV =====
+function exportCSV() {
+    const header = 'Code,Plan,Duration,Speed (Mbps),Price (BDT),Created\n';
+    const rows = generatedVouchers.map(v => 
+        `${v.code},${v.plan},${v.duration},${v.speed},${v.price},${v.createdAt}`
+    ).join('\n');
+
+    const blob = new Blob([header + rows], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `skynity-vouchers-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,70 @@
+{
+    "name": "skynity/hotspot-manager",
+    "description": "SKYNITY Hotspot Management System - WiFi hotspot management for MikroTik + Starlink",
+    "version": "1.0.0",
+    "type": "project",
+    "license": "proprietary",
+    "authors": [
+        {
+            "name": "Shamim Khan",
+            "email": "admin@skynity.com",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": ">=8.1",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-pdo": "*",
+        "ext-openssl": "*",
+        "vlucas/phpdotenv": "^5.6",
+        "monolog/monolog": "^3.5",
+        "evilfreelancer/routeros-api-php": "^1.5",
+        "endroid/qr-code": "^5.0",
+        "phpmailer/phpmailer": "^6.9",
+        "tecnickcom/tcpdf": "^6.7"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5",
+        "phpstan/phpstan": "^1.10",
+        "squizlabs/php_codesniffer": "^3.9"
+    },
+    "autoload": {
+        "psr-4": {
+            "Skynity\\": "core/",
+            "Skynity\\Config\\": "config/",
+            "Skynity\\Get\\": "get/",
+            "Skynity\\Post\\": "post/"
+        },
+        "files": [
+            "core/helpers.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Skynity\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit --configuration phpunit.xml",
+        "lint": "phpcs --standard=PSR12 core/ config/ get/ post/",
+        "lint-fix": "phpcbf --standard=PSR12 core/ config/ get/ post/",
+        "analyse": "phpstan analyse core/ config/ --level=6",
+        "check": [
+            "@lint",
+            "@analyse",
+            "@test"
+        ]
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "allow-plugins": {
+            "php-http/discovery": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

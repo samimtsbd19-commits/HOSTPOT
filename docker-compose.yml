@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  skynity-app:
+    build: .
+    container_name: skynity-app
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - DB_HOST=skynity-db
+      - DB_PORT=3306
+      - DB_DATABASE=skynity_hotspot
+      - DB_USERNAME=skynity
+      - DB_PASSWORD=${DB_PASSWORD:-changeme}
+      - MIKROTIK_HOST=10.10.10.2
+      - MIKROTIK_PORT=8728
+      - MIKROTIK_USERNAME=skynity-api
+      - MIKROTIK_PASSWORD=${MIKROTIK_PASSWORD:-changeme}
+    volumes:
+      - app-storage:/var/www/html/storage
+      - app-uploads:/var/www/html/assets/uploads
+    depends_on:
+      skynity-db:
+        condition: service_healthy
+    networks:
+      - skynity-net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.skynity.rule=Host(`hotspot.skynity.com`)"
+      - "traefik.http.routers.skynity.entrypoints=websecure"
+      - "traefik.http.routers.skynity.tls.certresolver=letsencrypt"
+      - "traefik.http.services.skynity.loadbalancer.server.port=80"
+
+  skynity-db:
+    image: mysql:8.0
+    container_name: skynity-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootchangeme}
+      MYSQL_DATABASE: skynity_hotspot
+      MYSQL_USER: skynity
+      MYSQL_PASSWORD: ${DB_PASSWORD:-changeme}
+      MYSQL_CHARSET: utf8mb4
+      MYSQL_COLLATION: utf8mb4_unicode_ci
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    ports:
+      - "127.0.0.1:3306:3306"
+    networks:
+      - skynity-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-rootchangeme}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --innodb-buffer-pool-size=256M
+      --max-connections=100
+
+volumes:
+  app-storage:
+    driver: local
+  app-uploads:
+    driver: local
+  db-data:
+    driver: local
+
+networks:
+  skynity-net:
+    driver: bridge
